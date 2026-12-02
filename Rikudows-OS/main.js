@@ -13,6 +13,8 @@ const PERMS_OK = new Set(['fullscreen', 'clipboard-sanitized-write', 'pointerLoc
 // RIKU_OS=1 : Rikudows est le bureau de la machine (ISO Linux), pas une app dans Windows.
 const OS = process.platform === 'linux' && process.env.RIKU_OS === '1';
 let win = null;
+// Machines virtuelles et certains PC : le GPU donne une fenêtre noire, on dessine sans lui.
+if (OS) app.disableHardwareAcceleration();
 let permId = 0;
 
 if (!app.requestSingleInstanceLock()) app.quit();
