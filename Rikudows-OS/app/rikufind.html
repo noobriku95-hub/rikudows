@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RikuFind</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--ink:#eceef4;--mut:#9aa1b0;--box:#1d2029;--line:rgba(255,255,255,.12);--ac:#ff7a45}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f7fa;--ink:#16181d;--mut:#5c6370;--box:#fff;--line:rgba(0,0,0,.12)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px 16px;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg) radial-gradient(ellipse at 50% 115%,rgba(255,122,69,.28),transparent 60%);color:var(--ink)}
+body.go{visibility:hidden}
+.brand{font:700 clamp(44px,8vw,72px)/1 "Segoe UI",system-ui,sans-serif;letter-spacing:-.03em}
+.brand span:nth-child(1){color:#ff7a45}.brand span:nth-child(2){color:#ffb23e}.brand span:nth-child(3){color:#36c2b4}.brand span:nth-child(4){color:#2f6fe0}
+form{position:relative;width:min(620px,100%)}
+.box{display:flex;height:54px;border-radius:27px;border:1px solid var(--line);background:var(--box);overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.box:focus-within{border-color:var(--ac)}
+input{flex:1;border:0;background:none;padding:0 22px;font:inherit;font-size:17px;color:inherit;outline:none;min-width:0}
+button{border:0;background:var(--ac);color:#fff;padding:0 24px;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+#sug{position:absolute;left:0;right:0;top:60px;margin:0;padding:6px;list-style:none;background:var(--box);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:2}
+#sug:empty{display:none}
+#sug li{padding:9px 16px;border-radius:10px;cursor:pointer}
+#sug li:hover,#sug li.on{background:var(--line)}
+.eng{color:var(--mut);font-size:14px;display:flex;align-items:center;gap:8px}
+select{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:720px}
+.tiles a{width:104px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;color:inherit;text-decoration:none;font-size:13px}
+.tiles a:hover{background:var(--line)}
+.tiles b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px}
+</style>
+</head>
+<body>
+<div class="brand"><span>R</span><span>i</span><span>k</span><span>u</span>Find</div>
+<form id="f" autocomplete="off">
+  <div class="box"><input id="q" placeholder="Rechercher sur le Web ou saisir une adresse" aria-label="Recherche" autofocus><button>Rechercher</button></div>
+  <ul id="sug" role="listbox"></ul>
+</form>
+<label class="eng">Résultats fournis par <select id="e" aria-label="Moteur de recherche"></select></label>
+<nav class="tiles" id="t"></nav>
+<script>
+{
+const E={duckduckgo:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],bing:['Bing','https://www.bing.com/search?q='],qwant:['Qwant','https://www.qwant.com/?q='],ecosia:['Ecosia','https://www.ecosia.org/search?q='],brave:['Brave Search','https://search.brave.com/search?q=']};
+const S=[['YouTube','https://www.youtube.com','#e62117'],['Wikipédia','https://fr.wikipedia.org','#555'],['Gmail','https://mail.google.com','#d93025'],['Maps','https://www.google.com/maps','#1e8e3e'],['GitHub','https://github.com','#24292f'],['Twitch','https://www.twitch.tv','#9146ff'],['Reddit','https://www.reddit.com','#ff4500'],['Roblox','https://www.roblox.com','#393b3d']];
+const get=()=>{try{return E[localStorage.getItem('eng')]?localStorage.getItem('eng'):'duckduckgo'}catch(e){return'duckduckgo'}};
+const searchURL=s=>E[get()][1]+encodeURIComponent(s);
+const go=s=>{s=s.trim();if(!s)return;if(/^(https?|file):\/\//i.test(s))location.href=s;else if(/^[^\s/]+\.[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(s))location.href='https://'+s;else location.href=searchURL(s)};
+const q0=new URLSearchParams(location.search).get('q');
+if(q0){document.body.className='go';location.replace(searchURL(q0))}
+const sel=document.getElementById('e'),q=document.getElementById('q'),sug=document.getElementById('sug');
+sel.innerHTML=Object.entries(E).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');sel.value=get();
+sel.onchange=()=>{try{localStorage.setItem('eng',sel.value)}catch(e){}};
+document.getElementById('t').innerHTML=S.map(([n,u,c])=>`<a href="${u}"><b style="background:${c}">${n[0]}</b>${n}</a>`).join('');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();go(q.value)};
+// Suggestions (Wikipédia, sans compte ni pistage)
+let t,i=-1;
+const items=()=>[...sug.children];
+q.oninput=()=>{clearTimeout(t);i=-1;const v=q.value.trim();if(v.length<2){sug.textContent='';return}
+  t=setTimeout(async()=>{try{const r=await fetch('https://fr.wikipedia.org/w/api.php?action=opensearch&limit=6&origin=*&search='+encodeURIComponent(v));const d=await r.json();if(q.value.trim()!==v)return;sug.textContent='';d[1].forEach(s=>{const li=document.createElement('li');li.textContent=s;li.setAttribute('role','option');li.onmousedown=e=>{e.preventDefault();go(s)};sug.append(li)})}catch(e){sug.textContent=''}},180)};
+q.onkeydown=e=>{const L=items();if(!L.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L.forEach((li,j)=>li.classList.toggle('on',j===i));q.value=L[i].textContent}if(e.key==='Escape')sug.textContent=''};
+q.onblur=()=>setTimeout(()=>sug.textContent='',150);
+}
+</script>
+</body>
+</html>

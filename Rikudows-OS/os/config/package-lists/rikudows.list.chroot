@@ -1,0 +1,47 @@
+# Démarrage live + installeur
+live-boot
+live-config
+live-config-systemd
+calamares
+calamares-settings-debian
+sudo
+# Affichage : serveur X minimal, gestionnaire de fenêtres pour les programmes Windows
+xserver-xorg-core
+xserver-xorg-video-all
+xserver-xorg-input-libinput
+xinit
+x11-xserver-utils
+x11-xkb-utils
+openbox
+dbus-x11
+spice-vdagent
+# Réseau, son
+network-manager
+pipewire
+pipewire-pulse
+wireplumber
+# Dépendances de l'application Rikudows (Electron)
+libnss3
+libgtk-3-0t64
+libgbm1
+libasound2t64
+libxss1
+libxtst6
+libsecret-1-0
+libnotify4
+xdg-utils
+fonts-dejavu
+fonts-liberation2
+fonts-noto-core
+# Programmes Windows (.exe) : Wine 64 bits (le 32 bits est ajouté par le hook)
+wine
+wine64
+winetricks
+# Outils pour le Terminal
+python3
+git
+curl
+nano
+locales
+keyboard-configuration
+console-setup

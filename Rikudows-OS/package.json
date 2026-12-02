@@ -1,0 +1,17 @@
+{
+  "name": "rikudows",
+  "productName": "Rikudows",
+  "version": "1.0.0",
+  "description": "Rikudows - système d'exploitation de bureau",
+  "main": "main.js",
+  "author": "Riku",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-packager . Rikudows --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/(dist|os|\\.github)\""
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "@electron/packager": "20.3.1"
+  }
+}

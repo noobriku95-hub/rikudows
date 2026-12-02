@@ -1,0 +1,18 @@
+#!/bin/sh
+# Finalise le système Rikudows dans l'image (exécuté par live-build dans le chroot).
+set -e
+# Wine 32 bits : la plupart des installeurs .exe sont encore en 32 bits.
+dpkg --add-architecture i386
+apt-get update
+apt-get install -y --no-install-recommends wine32:i386
+# Bac à sable de Chromium/Electron (nécessite setuid root)
+chown root:root /opt/rikudows/chrome-sandbox
+chmod 4755 /opt/rikudows/chrome-sandbox
+ln -sf /opt/rikudows/rikudows /usr/local/bin/rikudows
+chmod 755 /usr/local/bin/riku-autologin
+# L'installeur ne doit pas chercher de gestionnaire de connexion : Rikudows se connecte tout seul.
+sed -i '/^[[:space:]]*-[[:space:]]*displaymanager[[:space:]]*$/d' /etc/calamares/settings.conf
+# Nom du système
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Rikudows 1.0 (base Debian 13)"/; s/^NAME=.*/NAME="Rikudows"/' /usr/lib/os-release
+systemctl enable NetworkManager
+apt-get clean

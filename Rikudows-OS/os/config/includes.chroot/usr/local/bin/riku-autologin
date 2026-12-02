@@ -1,0 +1,4 @@
+#!/bin/sh
+# Connexion automatique du premier utilisateur (live : "user", installé : celui créé par l'installeur).
+U=$(getent passwd 1000 | cut -d: -f1)
+exec /sbin/agetty --noclear --autologin "${U:-user}" "$1" "$2"
