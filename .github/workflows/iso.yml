@@ -5,6 +5,9 @@ on:
     branches: [main]
 permissions:
   contents: write
+defaults:
+  run:
+    working-directory: Rikudows-OS
 jobs:
   iso:
     runs-on: ubuntu-24.04
@@ -23,9 +26,9 @@ jobs:
             --title "Rikudows OS (build ${GITHUB_RUN_NUMBER})" \
             --notes "Image ISO de Rikudows. VirtualBox : type Linux / Debian 64-bit, 4 Go de RAM, 2 processeurs, disque 30 Go, EFI désactivé."
       - name: Secours si l'ISO dépasse 2 Go (limite des Releases)
-        if: failure() && hashFiles('os/out/*.iso') != ''
+        if: failure() && hashFiles('Rikudows-OS/os/out/*.iso') != ''
         uses: actions/upload-artifact@v4
         with:
           name: rikudows-iso
-          path: os/out/*.iso
+          path: Rikudows-OS/os/out/*.iso
           compression-level: 0
