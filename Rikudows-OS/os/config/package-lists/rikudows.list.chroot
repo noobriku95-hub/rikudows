@@ -58,3 +58,5 @@ firmware-sof-signed
 intel-microcode
 amd64-microcode
 libgl1-mesa-dri
+# Démarrage sans clé USB : l'ISO peut être lancée depuis le disque Windows (NTFS)
+ntfs-3g
