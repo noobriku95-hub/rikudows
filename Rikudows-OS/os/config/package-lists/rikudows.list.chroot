@@ -45,3 +45,16 @@ nano
 locales
 keyboard-configuration
 console-setup
+# Vrai PC : pilotes (Wi-Fi, carte graphique, son) et microcode du processeur
+firmware-linux-free
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-intel-sound
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+libgl1-mesa-dri
